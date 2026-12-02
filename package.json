@@ -1,0 +1,6 @@
+{
+  "name": "flashpoint",
+  "version": "1.0.0",
+  "description": "ФЛЭШПОИНТ — тактический шутер 5x5 в браузере (Three.js)",
+  "dependencies": { "three": "0.149.0" }
+}

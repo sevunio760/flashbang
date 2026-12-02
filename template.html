@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ФЛЭШПОИНТ — тактический шутер 5×5</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div class="team def"><div class="tl">ЗАЩИТА</div><div class="score" id="sDef">0</div><div class="alive" id="aliveDef"></div></div>
+    <div id="timer"><div id="timeTxt">1:40</div><div id="roundTxt">Раунд 1</div></div>
+    <div class="team atk"><div class="tl">АТАКА</div><div class="score" id="sAtk">0</div><div class="alive" id="aliveAtk"></div></div>
+  </div>
+  <canvas id="radar" width="190" height="190"></canvas>
+  <div id="netBadge" class="hidden"></div>
+  <div id="killfeed"></div>
+  <div id="msg"></div>
+  <div id="tags"></div>
+  <div id="crosshair"><i class="l"></i><i class="r"></i><i class="t"></i><i class="b"></i><i class="dot"></i></div>
+  <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+  <div id="scope"><div class="h"></div><div class="v"></div></div>
+  <div id="vignette"></div>
+  <div id="white"></div>
+  <div id="dmgdir"><i></i></div>
+  <div id="bl"><div class="box"><div class="lbl">ЗДОРОВЬЕ</div><div class="val" id="hpVal">100</div></div><div class="box"><div class="lbl">БРОНЯ</div><div class="val" id="arVal">0</div></div><div class="icons" id="icons"></div></div>
+  <div id="br"><div class="money" id="moneyVal">$800</div><div class="wname" id="wName">Вектор P9</div><div class="ammo"><span id="magVal">13</span><span class="res" id="resVal">/ 52</span></div><div id="slots"></div></div>
+  <div id="progress" class="hidden"><div id="progLabel">Установка бомбы</div><div id="progBar"><i></i></div></div>
+  <div id="banner" class="hidden"><div class="b1"></div><div class="b2"></div></div>
+  <div id="spec" class="hidden"></div>
+  <div id="freezeInfo" class="hidden"></div>
+  <div id="hint"></div>
+</div>
+
+<div id="scoreboard" class="overlay hidden"></div>
+<div id="buy" class="overlay hidden"></div>
+
+<div id="menu" class="overlay">
+  <div id="cs">
+    <header id="csTop">
+      <div class="csLogo"><svg viewBox="0 0 40 40" width="30" height="30"><circle cx="20" cy="20" r="17" fill="none" stroke="#ffb35c" stroke-width="2.5"/><path d="M20 6v8M20 26v8M6 20h8M26 20h8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="#ffb35c"/></svg><span>ФЛЭШ<b>ПОИНТ</b></span></div>
+      <nav id="csNav">
+        <button data-view="play" class="on"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>ИГРАТЬ</span></button>
+        <button data-view="net"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke-width="1.6"/></svg><span>СЕТЬ</span></button>
+        <button data-nav="inv"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2" fill="none" stroke-width="2"/></svg><span>ИНВЕНТАРЬ</span></button>
+        <button data-nav="shop"><svg viewBox="0 0 24 24"><path d="M3 4h3l2.5 11h9L20 7H7" fill="none" stroke-width="2"/><circle cx="10" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/></svg><span>МАГАЗИН</span></button>
+        <button data-nav="trade"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0114-5l2-2v6h-6l2.3-2.3A5 5 0 007 12M20 12a8 8 0 01-14 5l-2 2v-6h6l-2.3 2.3A5 5 0 0017 12" fill="none" stroke-width="1.8"/></svg><span>КОНТРАКТ</span></button>
+        <button data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" stroke-width="2" fill="none"/></svg><span>НАСТРОЙКИ</span></button>
+      </nav>
+      <div id="csRight"><span id="credChip" class="chip">₡ 0</span><div id="csProfile"><div class="av">ВЫ</div><div class="nm"><b>Игрок</b><small id="csRank">Ранг: Новичок</small></div></div></div>
+    </header>
+    <main id="csMain">
+      <section id="viewPlay" class="view on">
+        <div class="csModes" id="segRounds"><button data-v="3"><b>БЛИЦ</b><small>до 3 побед</small></button><button data-v="5" class="on"><b>ОБЫЧНЫЙ</b><small>до 5 побед</small></button><button data-v="8"><b>СОРЕВНОВАТЕЛЬНЫЙ</b><small>до 8 побед</small></button></div>
+        <div class="csGrid">
+          <aside class="csLobby">
+            <div class="csHd">ЛОББИ</div>
+            <div class="csParty" id="csParty"></div>
+            <div class="csHd">СТОРОНА</div>
+            <div class="csSides" id="segSide"><button data-v="def" class="on"><i class="ct"></i><b>ЗАЩИТА</b><small>Не дать заложить бомбу</small></button><button data-v="atk"><i class="tt"></i><b>АТАКА</b><small>Заложить бомбу на A / B</small></button><button data-v="spec"><i class="sp"></i><b>НАБЛЮДАТЕЛЬ</b><small>Смотреть бой ботов</small></button></div>
+            <div class="csHd">СЛОЖНОСТЬ БОТОВ</div>
+            <div class="csDiff" id="segDiff"><button data-v="0">Новичок</button><button data-v="1" class="on">Опытный</button><button data-v="2">Профи</button></div>
+          </aside>
+          <div class="csMaps">
+            <div class="csHd">КАРТА <span id="csMapCount"></span></div>
+            <div id="mapGrid"></div>
+            <div id="mapInfo"></div>
+          </div>
+        </div>
+        <footer class="csGo"><div class="goInfo" id="goInfo"></div><button id="btnPlay" class="goBtn">НАЧАТЬ ИГРУ</button></footer>
+      </section>
+      <section id="viewNet" class="view">
+        <div class="netBar">
+          <div class="netNick"><span>НИК</span><input id="netNick" maxlength="16" spellcheck="false" autocomplete="off"><i id="netDot"></i><span id="netState">нет соединения</span></div>
+          <div class="netBtns"><button id="netCreate" class="nbtn">＋ СОЗДАТЬ КОМНАТУ</button><button id="netLeave" class="nbtn red hidden">ПОКИНУТЬ КОМНАТУ</button></div>
+        </div>
+        <div class="netGrid">
+          <aside class="netSide"><div class="csHd">КОМНАТЫ <span id="netRoomCnt"></span></div><div id="netRooms"></div><div class="csHd">В ЛОББИ <span id="netPplCnt"></span></div><div id="netPeople"></div></aside>
+          <div class="netMain" id="netMain"></div>
+          <aside class="netChat"><div class="csHd">ЧАТ <span id="netChatCtx"></span></div><div id="netLog"></div><input id="netMsg" maxlength="120" placeholder="Сообщение…" autocomplete="off"></aside>
+        </div>
+      </section>
+      <section id="viewSettings" class="view">
+        <div class="csSet">
+          <div class="setTabs" id="setTabs"><button data-s="game" class="on">ИГРА</button><button data-s="sound">ЗВУК</button><button data-s="video">ГРАФИКА</button><button data-s="keys">УПРАВЛЕНИЕ</button></div>
+          <div class="setBody">
+            <div class="setPane on" data-pane="game"><div class="setRow"><div class="lab">Чувствительность мыши</div><input type="range" id="sens" min="1" max="12" step="0.5" value="5"><span id="sensVal">5</span></div><p class="hint2">Подберите значение под себя: 5 примерно соответствует 800 DPI при средней скорости.</p></div>
+            <div class="setPane" data-pane="sound"><div class="setRow"><div class="lab">Общая громкость</div><input type="range" id="vol" min="0" max="100" step="5" value="60"><span id="volVal">60</span></div></div>
+            <div class="setPane" data-pane="video"><div class="setRow"><div class="lab">Качество графики</div><div class="seg" id="segQual"><button data-v="0">Низкая</button><button data-v="1">Средняя</button><button data-v="2" class="on">Высокая</button></div></div>
+              <div class="setRow"><div class="lab">Свечение (bloom)</div><div class="seg" id="segBloom"><button data-v="0">Выкл</button><button data-v="1" class="on">Вкл</button></div></div>
+              <div class="setRow"><div class="lab">Зерно и виньетка</div><div class="seg" id="segFilm"><button data-v="0">Выкл</button><button data-v="1" class="on">Вкл</button></div></div>
+              <p class="hint2">«Высокая» включает MSAA, bloom, лучи солнца, резкость и тени 2K. На слабом ПК выберите «Среднюю» или «Низкую».</p></div>
+            <div class="setPane" data-pane="keys"><div class="keys">
+              <div><b>WASD</b> движение</div><div><b>Мышь</b> обзор · <b>ЛКМ</b> огонь</div><div><b>ПКМ</b> прицел (снайперка)</div><div><b>Shift</b> тихий шаг</div>
+              <div><b>Ctrl / C</b> присесть</div><div><b>Пробел</b> прыжок</div><div><b>R</b> перезарядка</div><div><b>1 / 2 / 3</b> оружие · нож</div>
+              <div><b>B</b> закупка (в начале раунда)</div><div><b>E</b> (удерживать) бомба · обезвреживание</div><div><b>Tab</b> таблица</div><div><b>Esc</b> пауза</div></div><p class="hint2">Атака закладывает бомбу на точку A или B и защищает её. Защита не даёт заложить бомбу или обезвреживает её. Побеждает команда, первой набравшая нужное число раундов.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="csLoad" class="hidden"><div class="spin"></div><div id="csLoadTxt">Загрузка карты…</div></div>
+  </div>
+</div>
+
+<div id="pause" class="overlay hidden"><div class="panel small"><h2>ПАУЗА</h2><div class="sub" id="pauseSub">Кликните, чтобы продолжить</div><button id="btnResume" class="big">ПРОДОЛЖИТЬ</button><button id="btnQuit" class="ghost">В главное меню</button></div></div>
+<div id="endscreen" class="overlay hidden"><div class="panel small"><h2 id="endTitle"></h2><div class="sub" id="endSub"></div><div id="endTable"></div><div id="endReward"></div><button id="btnInv" class="ghost">🎒 Инвентарь и магазин</button><button id="btnAgain" class="big">В МЕНЮ</button></div></div>
+<div id="meta" class="overlay hidden"><div id="metaWrap"><div id="metaHead"><div class="mtabs" id="mTabs"><button data-t="shop" class="on">🛒 МАГАЗИН</button><button data-t="inv">🎒 ИНВЕНТАРЬ</button><button data-t="trade">♻ КОНТРАКТ</button></div><div id="mCred"></div><button id="mClose">✕ ЗАКРЫТЬ</button></div><div id="metaBody"></div></div></div>
+<div id="modal" class="overlay hidden"><div id="modalBox"></div></div>
+<div id="toast"></div>
+<div id="nolock" class="hidden">Курсор не захватывается в этом окне — режим «курсор-руль»: отводите мышь от центра экрана, чтобы поворачивать. Также работают стрелки ←↑→↓.</div>
+
+<script>
+{{THREE}}
+</script>
+<script>
+{{GAME}}
+</script>
+</body>
+</html>
